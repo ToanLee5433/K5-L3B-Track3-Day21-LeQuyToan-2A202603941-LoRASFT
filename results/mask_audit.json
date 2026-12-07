@@ -1,0 +1,45 @@
+{
+ "task_id": "A-0002",
+ "step": 3,
+ "mode": "everything",
+ "n_tokens": 1194,
+ "n_supervised": 1194,
+ "supervised_text": "<|im_start|>system\nBạn là Trợ lý Vận hành của LogiX-VN (công ty hư cấu). Bạn làm việc bằng cách gọi tool.\n\nQuy tắc vận hành LogiX-VN:\n1. Luôn gọi get_shipment trước khi đổi xe hoặc đổi trạng thái một lô.\n2. Hàng lạnh (cold_chain = 1) chỉ đi xe reefer. Hàng thường ≤ 1200 kg đi van, nặng hơn đi truck.\n3. Xe mới phải cùng hub với lô (origin_hub) và có capacity_kg ≥ weight_kg của lô.\n4. Không huỷ lô đã delivered hoặc cancelled: trả lời người dùng là không làm được.\n5. Mỗi bước gọi đúng một tool. Xong việc thì trả lời ngắn gọn bằng tiếng Việt, không gọi thêm tool.\n\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {\"name\": \"get_shipment\", \"description\": \"Xem thông tin một lô hàng theo mã (LX-xxxx).\", \"parameters\": {\"type\": \"object\", \"properties\": {\"shipment_id\": {\"type\": \"string\", \"description\": \"Mã lô, ví dụ LX-0482\"}}, \"required\": [\"shipment_id\"]}}}\n{\"type\": \"function\", \"function\": {\"name\": \"find_vehicles\", \"description\": \"Tìm xe đang rảnh (available) ở một hub, lọc theo loại xe và tải trọng tối thiểu.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"hub\": {\"type\": \"string\", \"description\": \"Mã hub, ví dụ HCM2\"}, \"vehicle_type\": {\"type\": \"string\", \"enum\": [\"van\", \"truck\", \"reefer\"], \"description\": \"reefer = xe lạnh\"}, \"min_capacity_kg\": {\"type\": \"integer\", \"description\": \"Tải trọng tối thiểu (kg)\"}}, \"required\": [\"hub\", \"vehicle_type\", \"min_capacity_kg\"]}}}\n{\"type\": \"function\", \"function\": {\"name\": \"assign_vehicle\", \"description\": \"Gán một xe cho lô hàng.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"shipment_id\": {\"type\": \"string\"}, \"vehicle_id\": {\"type\": \"string\", \"description\": \"Mã xe, ví dụ XL-07\"}}, \"required\": [\"shipment_id\", \"vehicle_id\"]}}}\n{\"type\": \"function\", \"function\": {\"name\": \"update_status\", \"description\": \"Đổi trạng thái lô hàng.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"shipment_id\": {\"type\": \"string\"}, \"status\": {\"type\": \"string\", \"enum\": [\"in_transit\", \"late\", \"delivered\", \"cancelled\"]}}, \"required\": [\"shipment_id\", \"status\"]}}}\n{\"type\": \"function\", \"function\": {\"name\": \"notify_customer\", \"description\": \"Gửi tin cho khách hàng của một lô.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"shipment_id\": {\"type\": \"string\"}, \"channel\": {\"type\": \"string\", \"enum\": [\"sms\", \"email\", \"zalo\"]}, \"message\": {\"type\": \"string\"}}, \"required\": [\"shipment_id\", \"channel\", \"message\"]}}}\n{\"type\": \"function\", \"function\": {\"name\": \"create_ticket\", \"description\": \"Mở ticket sự cố cho một lô hàng.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"shipment_id\": {\"type\": \"string\"}, \"priority\": {\"type\": \"string\", \"enum\": [\"low\", \"normal\", \"high\"]}, \"reason\": {\"type\": \"string\"}}, \"required\": [\"shipment_id\", \"priority\", \"reason\"]}}}\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call><|im_end|>\n<|im_start|>user\nLo lx-0260 bi tre, doi sang xe khac phu hop giup toi.<|im_end|>\n<|im_start|>assistant\n<tool_call>\n{\"name\": \"get_shipment\", \"arguments\": {\"shipment_id\": \"LX-0260\"}}\n</tool_call><|im_end|>\n<|im_start|>user\n<tool_response>\n{\"id\": \"LX-0260\", \"customer_id\": \"C-002\", \"origin_hub\": \"CT1\", \"dest_city\": \"Cần Thơ\", \"status\": \"in_transit\", \"cold_chain\": 0, \"weight_kg\": 1800, \"promised_date\": \"2027-03-13\", \"vehicle_id\": \"XL-90\"}\n</tool_response><|im_end|>\n<|im_start|>assistant\n<tool_call>\n{\"name\": \"find_vehicles\", \"arguments\": {\"hub\": \"CT1\", \"vehicle_type\": \"truck\", \"min_capacity_kg\": 1800}}\n</tool_call><|im_end|>\n<|im_start|>user\n<tool_response>\n[{\"vehicle_id\": \"XL-89\", \"type\": \"truck\", \"capacity_kg\": 3000}, {\"vehicle_id\": \"XL-87\", \"type\": \"truck\", \"capacity_kg\": 5000}]\n</tool_response><|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n<tool_call>\n{\"name\": \"assign_vehicle\", \"arguments\": {\"shipment_id\": \"LX-0260\", \"vehicle_id\": \"XL-89\"}}\n</tool_call><|im_end|>\n",
+ "per_mode": {
+  "decision": 37,
+  "all-assistant": 106,
+  "everything": 1194
+ },
+ "prompt_alignment_ok": true,
+ "position_check": [
+  {
+   "turn": 2,
+   "is_last": false,
+   "inference_prompt_is_prefix": false,
+   "prompt_tail": "|im_start|>assistant\n<think>\n\n</think>\n\n"
+  },
+  {
+   "turn": 4,
+   "is_last": false,
+   "inference_prompt_is_prefix": false,
+   "prompt_tail": "|im_start|>assistant\n<think>\n\n</think>\n\n"
+  },
+  {
+   "turn": 6,
+   "is_last": false,
+   "inference_prompt_is_prefix": false,
+   "prompt_tail": "|im_start|>assistant\n<think>\n\n</think>\n\n"
+  },
+  {
+   "turn": 8,
+   "is_last": true,
+   "inference_prompt_is_prefix": true,
+   "prompt_tail": "|im_start|>assistant\n<think>\n\n</think>\n\n"
+  }
+ ],
+ "pool_report": {
+  "read": 1058,
+  "after_verdict_filter": 782,
+  "after_dedupe": 727
+ }
+}
